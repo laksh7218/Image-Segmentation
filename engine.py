@@ -173,3 +173,4 @@ class Engine:
             parts = [self._run(mode, [i]) for i in items]
             synth = None if parts[0][1] is None else np.concatenate([s for _, s in parts])
             return np.concatenate([m for m, _ in parts]), synth
+## build the models, loads the .pth files and predicts only no training is there
