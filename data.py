@@ -101,3 +101,4 @@ def scores(c):
     return {"iou": iou, "f1": div(2 * tp, 2 * tp + fp + fn),
             "miou": None if iou is None or bg is None else (iou + bg) / 2,
             "precision": div(tp, tp + fp), "recall": div(tp, tp + fn)}
+## code for loading tiles, drawing masks and error maps, and calculating metrics 
