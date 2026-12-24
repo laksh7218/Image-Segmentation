@@ -211,7 +211,7 @@ def setup():
     print("Device:", engine.device_name, "| Tiles:", {k: len(v) for k, v in tiles.items()} or "none found", flush=True)
     if os.environ.get("AUTO_SCORE", "1") == "1":
         start_evaluation()
-
+##dashboard
 
 if __name__ == "__main__":
     setup()
