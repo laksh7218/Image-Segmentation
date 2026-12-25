@@ -112,11 +112,16 @@ def evaluate(mode):
 
 def write_csv():
     rows = [s for s in (load_summary(m) for m in MODES) if s]
-    if rows:
+    if not rows:
+        return
+    try:
         with open(os.path.join(RESULTS_DIR, "test_scores.csv"), "w", newline="") as f:
             w = csv.DictWriter(f, fieldnames=list(rows[0]))
             w.writeheader()
             w.writerows(rows)
+    except OSError as e:   # e.g. the file is open in Excel: keep scoring, write it next time
+        print(f"Could not update test_scores.csv ({e}). Close it if it is open; "
+              "it is written again when the app restarts.", flush=True)
 
 
 def evaluate_pending():
@@ -209,9 +214,10 @@ def setup():
     os.makedirs(RESULTS_DIR, exist_ok=True)
     engine, tiles = Engine(), data.list_tiles()
     print("Device:", engine.device_name, "| Tiles:", {k: len(v) for k, v in tiles.items()} or "none found", flush=True)
+    write_csv()
     if os.environ.get("AUTO_SCORE", "1") == "1":
         start_evaluation()
-##dashboard
+
 
 if __name__ == "__main__":
     setup()
