@@ -6,7 +6,7 @@ Sentinel-1 SAR works in any weather, but it is harder to read than an optical im
 
 I have already trained all the models and shared the `.pth` files, so you don't have to train anything. You can directly open the dashboard or run the codes to get the results below.
 
-**Links:** [Paper](https://acrs2026.in/uploadfiles/fullpaper/ACRS26_ABS_O811603_ACRS26R_297012_Laksh_ACRS.pdf) | [Trained models (.pth files)](https://drive.google.com/drive/folders/1yCDOXVnTyXRsKVhqnTXVnulx9xqja5Mn?usp=sharing) | [Dataset](https://drive.google.com/drive/folders/1Txssq0soUDA04jf90fR-MpxtGWzDQjM6?usp=drive_link) | [Docker image](https://drive.google.com/drive/folders/1Txssq0soUDA04jf90fR-MpxtGWzDQjM6?usp=drive_link)
+**Links(you can get access by sending a message through linkedin or [mail](lakshalawadhi7218@gmail.com)) at :** [Paper](https://acrs2026.in/uploadfiles/fullpaper/ACRS26_ABS_O811603_ACRS26R_297012_Laksh_ACRS.pdf) | [Trained models (.pth files)](https://drive.google.com/drive/folders/1yCDOXVnTyXRsKVhqnTXVnulx9xqja5Mn?usp=sharing) | [Dataset](https://drive.google.com/drive/folders/1Txssq0soUDA04jf90fR-MpxtGWzDQjM6?usp=drive_link) | [Docker image](https://drive.google.com/drive/folders/1Txssq0soUDA04jf90fR-MpxtGWzDQjM6?usp=drive_link)
 
 ## How it works
 
