@@ -1,10 +1,13 @@
 # Built-up Area Segmentation from SAR and Synthetic Optical Images
 
 This is the code for my ACRS 2026 paper on mapping built-up areas when clouds block the optical images.
-
 Sentinel-1 SAR works in any weather, but it is harder to read than an optical image. So I first generate a synthetic optical image from SAR, and then use both together for segmentation. Real optical images are used only during training. At test time the model needs only SAR.
 
 I have already trained all the models and shared the `.pth` files(can be accessed through the link), so you don't have to train anything. You can directly open the dashboard or run the codes to get the results below.
+
+## [Dataset Link](https://drive.google.com/drive/folders/1Txssq0soUDA04jf90fR-MpxtGWzDQjM6?usp=drive_link
+## [.pth files Link](https://drive.google.com/drive/folders/1yCDOXVnTyXRsKVhqnTXVnulx9xqja5Mn?usp=sharing)
+## [Docker Container Link](https://drive.google.com/drive/folders/1Txssq0soUDA04jf90fR-MpxtGWzDQjM6?usp=drive_link)
 
 ## How it works
 
@@ -105,4 +108,6 @@ To switch training on, set `EVAL_ONLY = False` in the teacher and student codes 
 
 ## Citation
 
-> Laksh Alawadhi and Prakhar Misra. "Cross-Attention Fusion and Knowledge Distillation of SAR and SAR-Derived Optical Representations for Cloud-Resilient Built-up Area Segmentation." 47th Asian Conference on Remote Sensing (ACRS), 2026.
+## Citation
+
+> Laksh Alawadhi and Prakhar Misra. "Cross-Attention Fusion and Knowledge Distillation of SAR and SAR-Derived Optical Representations for Cloud-Resilient Built-up Area Segmentation." 47th Asian Conference on Remote Sensing (ACRS), 2026. [Paper Link](https://acrs2026.in/uploadfiles/fullpaper/ACRS26_ABS_O811603_ACRS26R_297012_Laksh_ACRS.pdf)
