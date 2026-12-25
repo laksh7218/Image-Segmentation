@@ -27,7 +27,6 @@ Choose SAR only, SAR + optical, or SAR + synthetic optical, then view the segmen
 
 You need Docker, about 30 GB of free space and, ideally, an NVIDIA GPU with an up-to-date driver.
 
-### Option 1: ready-made image
 Download `segmentation_laksh_acrs.tar.gz` (5.3 GB) from https://drive.google.com/drive/folders/1Txssq0soUDA04jf90fR-MpxtGWzDQjM6?usp=drive_link. The codes, models and test tiles are already inside.
 
 ```bash
@@ -36,12 +35,6 @@ docker run --gpus all -p 127.0.0.1:7860:7860 --name segmentation_laksh_acrs segm
 ```
 
 Without an NVIDIA GPU, leave out `--gpus all`. It will be slow.
-
-### Option 2: build it yourself
-1. Clone this repository.
-2. Put the `.pth` files from https://drive.google.com/drive/folders/1yCDOXVnTyXRsKVhqnTXVnulx9xqja5Mn?usp=sharing 
-3. Put the test tiles from https://drive.google.com/drive/folders/1Txssq0soUDA04jf90fR-MpxtGWzDQjM6?usp=drive_link in `test/`, with the folders `sar`, `optical`, `masks` and `sar_probmaps`.
-4. Run `docker compose up --build`.
 
 With either option, open <http://localhost:7860>.
 
@@ -57,7 +50,7 @@ Tiles are 256×256 pixels at 10 m, with Sentinel-1 VV and VH, Sentinel-2 RGB, an
 | Testing | Bangalore | 784 |
 | **Total** | | **7,331** |
 
-## Models
+## Models (available in the google drive link)
 | File | Used for |
 |---|---|
 | `best_seg_mode1.pth` | SAR-only baseline |
