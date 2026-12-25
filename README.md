@@ -76,7 +76,7 @@ weights/                      Model files (not in Git)
 dataset_split/                Dataset (not in Git)
 ```
 
-## Research codes
+## Research codes (in the codes folder)
 The steps, in order:
 
 1. `train_sar_seg.py`: train the preliminary SAR-only model
