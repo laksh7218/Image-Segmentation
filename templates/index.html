@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Built-up area segmentation</title>
+<style>
+:root{--ground:#e9eff0;--sheet:#fff;--ink:#12292f;--soft:#52676c;--line:#c3d0d2;--water:#1f5f86;--built:#e0322b;--ok:#26a65b;--false:#2d6cdf}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font:16px/1.5 "Avenir Next",Avenir,"Segoe UI",Ubuntu,Cantarell,sans-serif}
+main{max-width:1240px;margin:0 auto;padding:28px 24px 56px}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:8px 24px;flex-wrap:wrap;margin-bottom:20px}
+h1{font-size:28px;line-height:1.2;font-weight:600;letter-spacing:-.01em;margin:0}
+h2{font-size:19px;font-weight:600;margin:0}
+p{margin:0}.soft{color:var(--soft);font-size:14px}
+fieldset{border:0;padding:0;margin:0}legend{padding:0;margin-bottom:8px;font-weight:600}
+.cases{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);background:var(--sheet)}
+.cases label{position:relative;padding:14px 18px 16px;cursor:pointer;border-left:1px solid var(--line)}
+.cases label:first-child{border-left:0}
+.cases input{position:absolute;opacity:0}
+.cases b{display:block;font-weight:600;font-size:17px}
+.cases label:has(:checked){background:var(--water);color:#fff}
+.cases label:has(:checked) .soft{color:#dbe9f1}
+.cases label:has(:focus-visible){outline:3px solid var(--ink);outline-offset:2px;z-index:1}
+.cases label:has(:disabled){cursor:not-allowed;color:var(--soft);background:#f3f6f6}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:18px 0 22px}
+.bar label{font-size:14px;color:var(--soft);display:grid;gap:4px}
+select,button{font:inherit;color:var(--ink);min-height:44px;border:1px solid #8ea1a5;background:var(--sheet);padding:0 14px;border-radius:3px}
+select{min-width:190px}button{cursor:pointer}button:hover{border-color:var(--ink)}
+button.go{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600;padding:0 22px}
+button:disabled{opacity:.5;cursor:default}
+:is(select,button):focus-visible{outline:3px solid var(--water);outline-offset:2px}
+.map{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
+.lead,.scores{background:var(--sheet);border:1px solid var(--line);padding:16px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.toggle{display:flex}.toggle button{border-radius:0;min-height:36px;margin-left:-1px;font-size:14px}
+.toggle [aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+img{display:block;width:100%;aspect-ratio:1;image-rendering:pixelated;background:#d6dfe0}
+.blank{aspect-ratio:1;background:#d6dfe0;display:grid;place-items:center;text-align:center;padding:24px;color:var(--soft)}
+.facts{display:flex;flex-wrap:wrap;gap:6px 28px;margin-top:12px}.facts strong{font-weight:600}
+.side{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+figure{margin:0}figcaption{font-size:14px;margin-top:6px;line-height:1.35}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin-top:14px}
+.key i{display:inline-block;width:13px;height:13px;margin-right:6px;vertical-align:-1px}
+.busy img{opacity:.35}
+.msg{min-height:24px;margin-bottom:10px}.msg.bad{color:#a81710;font-weight:600}
+.scores{margin-top:24px;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;min-width:620px}
+th,td{text-align:right;padding:9px 12px;border-top:1px solid var(--line);font-weight:400}
+thead th{font-size:14px;color:var(--soft);border-top:0}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+td .soft{margin-left:8px}
+@media(max-width:820px){main{padding:20px 16px 40px}.map{grid-template-columns:minmax(0,1fr)}.cases{grid-template-columns:1fr}
+.cases label{border-left:0;border-top:1px solid var(--line)}.cases label:first-child{border-top:0}.bar label,.bar select{flex:1 1 150px;min-width:0;width:100%}}
+</style>
+</head>
+<body><main>
+<header><h1>Built-up area segmentation</h1><p class="soft" id="device"></p></header>
+
+<fieldset><legend>Use case</legend><div class="cases" id="cases"></div></fieldset>
+
+<div class="bar">
+  <label>Dataset split<select id="split"></select></label>
+  <label>Tile<select id="tile"></select></label>
+  <button type="button" id="prev">Previous</button><button type="button" id="next">Next</button>
+  <button type="button" id="random">Random</button>
+  <button type="button" class="go" id="go">Segment tile</button>
+</div>
+<p class="msg" id="msg" role="status"></p>
+
+<section class="map" id="map">
+  <div class="lead">
+    <div class="top"><h2 id="title">Segmented image</h2>
+      <div class="toggle"><button type="button" data-view="overlay" aria-pressed="true">On the input image</button><button type="button" data-view="mask" aria-pressed="false">Mask only</button></div></div>
+    <div id="lead"><div class="blank">Choose a use case and a tile, then select Segment tile.</div></div>
+    <div class="facts" id="facts"></div>
+  </div>
+  <div><div class="side" id="side"></div><div class="key" id="key" hidden>
+    <span><i style="background:var(--ok)"></i>Found correctly</span><span><i style="background:var(--built)"></i>Missed</span><span><i style="background:var(--false)"></i>False alarm</span></div></div>
+</section>
+
+<section class="scores">
+  <div class="top"><div><h2>Test-set scores</h2><p class="soft" id="progress"></p></div><button type="button" id="score" hidden>Calculate scores</button></div>
+  <table><thead><tr><th>Use case</th><th>Built-up IoU</th><th>Built-up F1</th><th>Mean IoU</th></tr></thead><tbody id="rows"></tbody></table>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const CASES={1:["SAR only","Radar image alone"],2:["SAR + optical","Radar with the true Sentinel-2 image"],3:["SAR + synthetic optical","Radar with an optical image generated from it"]};
+let info,last=null,view="overlay",ticket=0;
+const pct=v=>v==null?"n/a":(v*100).toFixed(1)+"%",num=v=>v==null?"n/a":v.toFixed(4);
+const mode=()=>document.querySelector("[name=mode]:checked")?.value;
+const el=(tag,text)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;return e};
+function say(t,bad){$("msg").textContent=t;$("msg").classList.toggle("bad",!!bad)}
+function pic(src,alt){const i=el("img");i.src=src;i.alt=alt;return i}
+function fillTiles(){$("tile").replaceChildren(...info.tiles[$("split").value].map(t=>new Option(t,t)))}
+function lead(){if(!last)return;$("lead").replaceChildren(pic(last.images[view],"Segmented image. Built-up areas are red."));
+  document.querySelectorAll("[data-view]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.view===view))}
+function show(r,m,tile){last=r;lead();$("title").textContent="Segmented image: "+CASES[m][0];
+  const facts=[["Tile",tile],["Built-up area",pct(r.built_up)]];
+  if(r.scores)facts.push(["IoU on this tile",num(r.scores.iou)],["F1 on this tile",num(r.scores.f1)]);
+  $("facts").replaceChildren(...facts.map(([k,v])=>{const s=el("span",k+" ");s.append(el("strong",v));return s}));
+  const used=m==="2"?"True optical (input)":"True optical (not used by the model)";
+  const panels=[["sar","SAR (input)"],["synthetic","Synthetic optical (generated)"],["optical",used],["truth","Ground truth"],["errors","Errors against ground truth"]];
+  $("side").replaceChildren(...panels.filter(p=>r.images[p[0]]).map(([k,c])=>{const f=el("figure");f.append(pic(r.images[k],c),el("figcaption",c));return f}));
+  $("key").hidden=!r.images.errors}
+async function run(){const m=mode(),split=$("split").value,tile=$("tile").value;if(!m||!tile)return;
+  const id=++ticket;$("map").classList.add("busy");$("map").setAttribute("aria-busy","true");say("Segmenting "+tile+"…");
+  try{const q=await fetch("/api/segment?"+new URLSearchParams({mode:m,split,tile})),r=await q.json();if(id!==ticket)return;
+    if(!q.ok)throw Error(r.error);show(r,m,tile);say(r.saved?"Loaded the saved result.":"Segmented in "+r.seconds+" s and saved to the results folder.")}
+  catch(e){if(id===ticket){last=null;$("lead").replaceChildren(Object.assign(el("div","No result for this tile."),{className:"blank"}));$("side").replaceChildren();$("facts").replaceChildren();$("key").hidden=true;say(e.message,true)}}
+  finally{if(id===ticket){$("map").classList.remove("busy");$("map").removeAttribute("aria-busy")}}}
+function step(n){const s=$("tile"),c=s.options.length;if(!c)return;s.selectedIndex=n==null?Math.floor(Math.random()*c):(s.selectedIndex+n+c)%c;run()}
+async function scores(){try{const r=await(await fetch("/api/scores")).json(),s=r.status;
+  $("rows").replaceChildren(...r.rows.map(x=>{const tr=el("tr");tr.append(el("td",x.name));
+    for(const k of["iou","f1","miou"]){const td=el("td",x.measured?num(x.measured[k]):"Not calculated");const p=el("span","paper "+num(x.paper[k]));p.className="soft";td.append(p);tr.append(td)}return tr}));
+  const all=r.rows.every(x=>x.measured),can=(info.tiles.test||[]).length&&r.rows.some(x=>!x.measured&&!info.missing[x.mode].length);
+  $("progress").textContent=s.running?`Scoring ${CASES[s.mode]?.[0]||""}: ${s.done} of ${s.total} tiles. You can keep using the page.`:s.error?"Scoring stopped. "+s.error:all?"Calculated from your .pth files on the whole test split.":"Calculated from your .pth files once the test split has been processed.";
+  $("score").hidden=s.running||!can;if(s.running)setTimeout(scores,2000)}catch{$("progress").textContent="Lost contact with the container. Check that it is still running.";setTimeout(scores,5000)}}
+(async()=>{info=await(await fetch("/api/info")).json();$("device").textContent="Running on "+info.device;
+  const first=["3","1","2"].find(m=>!info.missing[m].length);
+  $("cases").replaceChildren(...Object.entries(CASES).map(([m,[n,d]])=>{const l=el("label"),i=el("input");Object.assign(i,{type:"radio",name:"mode",value:m,disabled:info.missing[m].length>0,checked:m===first});
+    const s=el("span",info.missing[m].length?"Missing file: "+info.missing[m].join(", "):d);s.className="soft";l.append(i,el("b",n),s);i.onchange=()=>last&&run();return l}));
+  const splits=Object.keys(info.tiles);$("split").replaceChildren(...splits.map(s=>new Option(info.split_labels[s]+", "+info.tiles[s].length+" tiles",s)));
+  if(splits.length)fillTiles();if(!splits.length)say("No tiles found. Put the test folder in dataset_split, then build the container again.",true);
+  else if(!first)say("No model files found. Add the .pth files to the weights folder, then build the container again.",true);
+  const off=!splits.length||!first;["go","prev","next","random"].forEach(b=>$(b).disabled=off);
+  $("split").onchange=()=>{fillTiles();if(last)run()};$("tile").onchange=()=>last&&run();$("go").onclick=run;$("prev").onclick=()=>step(-1);$("next").onclick=()=>step(1);$("random").onclick=()=>step();
+  document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{view=b.dataset.view;lead()});
+  $("score").onclick=async()=>{await fetch("/api/scores",{method:"POST"});scores()};
+  scores();if(!off)run()})();
+</script></body></html>
