@@ -4,7 +4,7 @@ This is the code for my ACRS 2026 paper on mapping built-up areas when clouds bl
 
 Sentinel-1 SAR works in any weather, but it is harder to read than an optical image. So I first generate a synthetic optical image from SAR, and then use both together for segmentation. Real optical images are used only during training. At test time the model needs only SAR.
 
-I have already trained all the models and shared the `.pth` files, so you don't have to train anything. You can directly open the dashboard or run the codes to get the results below.
+I have already trained all the models and shared the `.pth` files(can be accessed through the link), so you don't have to train anything. You can directly open the dashboard or run the codes to get the results below.
 
 ## How it works
 
@@ -48,7 +48,7 @@ cd Image-Segmentation
 pip install -r requirements.txt
 ```
 
-Download the `.pth` files from [here](https://drive.google.com/drive/folders/1yCDOXVnTyXRsKVhqnTXVnulx9xqja5Mn?usp=sharing) and put them in a folder named `weights`. Download the test tiles from [here](https://drive.google.com/drive/folders/1Txssq0soUDA04jf90fR-MpxtGWzDQjM6?usp=drive_link) and put the `sar`, `optical`, `masks` and `sar_probmaps` folders in `dataset_split/test/`. Then run:
+Download the `.pth` files from [here](https://drive.google.com/drive/folders/1yCDOXVnTyXRsKVhqnTXVnulx9xqja5Mn?usp=sharing) and put them in a folder named `weights`. Download the test tiles(present in the test folder) from [here](https://drive.google.com/drive/folders/1Txssq0soUDA04jf90fR-MpxtGWzDQjM6?usp=drive_link) and put the `sar`, `optical`, `masks` and `sar_probmaps` folders in `dataset_split/test/`. Then run:
 
 ```bash
 python codes/train_student_dual_stream_kd.py   # SAR + synthetic optical
