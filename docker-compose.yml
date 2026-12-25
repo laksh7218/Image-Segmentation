@@ -1,0 +1,17 @@
+services:
+  app:
+    build: .
+    image: segmentation_laksh_acrs
+    container_name: segmentation_laksh_acrs
+    ports:
+      - "127.0.0.1:7860:7860"
+    volumes:
+      - ./results:/app/results   # results are also visible on your computer
+    shm_size: 2gb
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]

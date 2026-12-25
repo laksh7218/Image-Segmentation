@@ -1,0 +1,6 @@
+weights/*.pth
+dataset_split/*/
+results/
+__pycache__/
+.env
+*.tar.gz
